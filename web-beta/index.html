@@ -48,6 +48,9 @@
   <div class="lobby-rstar">V</div>
 </div>
 </div>
+<script>
+(()=>{const b=document.getElementById('play');if(!b)return;b.addEventListener('click',()=>{if(typeof window.startVisionCity==='function'){window.startVisionCity()}else{window.__visionStartRequested=true;const s=document.getElementById('lobbyStatus');if(s)s.textContent='ЗАГРУЗКА ИГРЫ… ПРОВЕРЬ ПОДКЛЮЧЕНИЕ К ИНТЕРНЕТУ';}},{capture:true});})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
