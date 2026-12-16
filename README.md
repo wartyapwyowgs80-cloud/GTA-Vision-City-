@@ -7,6 +7,7 @@ An independent open-world game project inspired by the atmosphere of 1980s coast
 ## Project goals
 
 - Build an explorable 3D city.
+- Start with a third-person C++ character prototype (WASD, mouse look, jump).
 - Add a third-person player controller.
 - Add vehicles and arcade-style driving.
 - Create original missions, characters, and story.
@@ -14,9 +15,9 @@ An independent open-world game project inspired by the atmosphere of 1980s coast
 
 ## Current status
 
-**Stage:** Project setup
+**Stage:** Unreal Engine 5 C++ foundation committed
 
-**Game engine:** To be selected
+**Game engine:** Unreal Engine 5
 
 ## Roadmap
 
