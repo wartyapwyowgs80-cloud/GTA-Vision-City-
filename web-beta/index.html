@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923">
+<title>Vision City — Mobile Beta</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}
+#brand{position:absolute;top:14px;left:14px;padding:9px 12px;border:1px solid #ffffff30;border-radius:12px;background:#07111acc;font-weight:800;letter-spacing:.08em}
+#help{position:absolute;top:66px;left:14px;max-width:220px;color:#d9e5ef;background:#07111ab8;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.35}
+#speed{position:absolute;right:14px;top:14px;background:#07111acc;border:1px solid #ffffff30;border-radius:12px;padding:9px 12px;font-weight:700}
+#controls{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-end;padding:18px;pointer-events:none}
+#stick{width:132px;height:132px;border:2px solid #ffffff70;border-radius:50%;background:#ffffff18;position:relative;pointer-events:auto;touch-action:none}
+#knob{width:54px;height:54px;border-radius:50%;background:#e9f4ffbb;border:2px solid white;position:absolute;left:37px;top:37px}
+.buttons{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+.btn{width:72px;height:72px;border-radius:50%;border:2px solid #ffffffaa;background:#132b40dd;color:white;font-weight:800;font-size:13px;touch-action:none;box-shadow:0 5px 18px #0008}
+.btn:active,.btn.down{background:#1e9a82}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#07111acc,#07111a66);pointer-events:auto}
+.panel{max-width:340px;margin:20px;padding:24px;border:1px solid #ffffff35;border-radius:20px;background:#101d2aee;text-align:center}
+.panel h1{margin:0 0 8px;font-size:27px}.panel p{color:#c4d2df;font-size:14px;line-height:1.5}
+#play{border:0;border-radius:12px;background:#20a889;color:#041a17;font-size:17px;font-weight:900;padding:13px 28px}
+#note{position:absolute;bottom:160px;left:50%;transform:translateX(-50%);font-size:11px;color:#d6e0e9;background:#07111ab8;padding:6px 9px;border-radius:9px;white-space:nowrap}
+@media(min-width:800px){#controls{padding:24px 36px}#stick{width:150px;height:150px}#knob{left:45px;top:45px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="brand">VISION CITY <span style="color:#50d7b4">BETA</span></div>
+ <div id="help">Тестовая демоверсия. Держи газ и поворачивай джойстиком.</div>
+ <div id="speed">0 km/h</div>
+ <div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="buttons">
+   <button class="btn" id="brake">ТОРМОЗ</button>
+   <button class="btn" id="gas">ГАЗ</button>
+  </div>
+ </div>
+ <div id="note">На компьютере: WASD или стрелки</div>
+ <div id="start"><div class="panel"><h1>VISION CITY</h1><p>Первая мобильная браузерная бета. Прокатись по тестовому кварталу и проверь управление.</p><button id="play">НАЧАТЬ ТЕСТ</button><p style="font-size:11px">Нужен интернет для загрузки 3D-библиотеки.</p></div></div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const host=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91b8ca); scene.fog=new THREE.Fog(0x91b8ca,75,230);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f5ff,0x53604b,2));
+const sun=new THREE.DirectionalLight(0xfff0d4,2.2); sun.position.set(-35,65,25); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),mat(0x668b68)); ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
+const roadMat=mat(0x303943),lineMat=mat(0xe8dfb6),sideMat=mat(0xb6b8ae);
+function road(x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),roadMat);m.position.set(x,0,z);m.receiveShadow=true;scene.add(m);if(w>d){for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(4,.09,.18),lineMat);l.position.set(x+i*12,.06,z);scene.add(l)}}else{for(let i=-Math.floor(d/12);i<=Math.floor(d/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.09,4),lineMat);l.position.set(x,.06,z+i*12);scene.add(l)}}}
+for(let i=-2;i<=2;i++){road(0,i*48,320,13);road(i*48,0,13,320)}
+const buildingMats=[0xb8a58c,0x8d9ca4,0xd0c2a7,0x778b91,0xc18c69].map(c=>mat(c));
+for(let x=-135;x<=135;x+=24)for(let z=-135;z<=135;z+=24){if(Math.abs(x%48)<10||Math.abs(z%48)<10)continue;const h=8+Math.random()*26,w=10+Math.random()*7,d=10+Math.random()*7;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMats[Math.floor(Math.random()*buildingMats.length)]);b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.5,d*.65),mat(0x4a5860));roof.position.set(x,h+.2,z);scene.add(roof)}
+const trunkMat=mat(0x73503a),leafMat=mat(0x28734f);
+for(let x=-140;x<=140;x+=24)for(const z of [-13,13]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4,7),trunkMat);t.position.set(x,2,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,6),leafMat);crown.position.set(x,5,z);scene.add(crown)}
+// Player car
+const car=new THREE.Group();scene.add(car);
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.72,4.2),mat(0xd64a32,.45));body.position.y=.85;body.castShadow=true;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x243e50,.35));cabin.position.set(0,1.55,-.25);cabin.castShadow=true;car.add(cabin);
+const wheelGeo=new THREE.CylinderGeometry(.43,.43,.28,16),wheelMat=mat(0x17191c);
+const wheels=[];for(const x of [-1.12,1.12])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;car.add(w);wheels.push(w)}
+car.position.set(0,0,8);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let steer=0,throttle=false,braking=false,active=false,speed=0;
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
+function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;steer=dx/max}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)stickMove(e)});function resetStick(){pointer=null;steer=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+function hold(id,set){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);el.classList.add('down')});for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{set(false);el.classList.remove('down')})}
+hold('gas',v=>throttle=v);hold('brake',v=>braking=v);
+document.querySelector('#play').onclick=()=>{active=true;document.querySelector('#start').style.display='none'};
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(active){let s=steer;if(keys.a||keys.arrowleft)s=-1;if(keys.d||keys.arrowright)s=1;const go=throttle||keys.w||keys.arrowup,stop=braking||keys.s||keys.arrowdown;if(go)speed=Math.min(speed+dt*13,22);else if(stop)speed=Math.max(speed-dt*24,-5);else speed*=Math.pow(.965,dt*60);car.rotation.y-=s*dt*(.65+Math.abs(speed)*.045)*Math.sign(speed||1);car.position.x+=Math.sin(car.rotation.y)*speed*dt;car.position.z+=Math.cos(car.rotation.y)*speed*dt;for(const w of wheels)w.rotation.x+=speed*dt*1.8;document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*4)+' km/h'}
+const offset=new THREE.Vector3(Math.sin(car.rotation.y)*-10,6.5,Math.cos(car.rotation.y)*-10);const target=car.position.clone().add(offset);camera.position.lerp(target,.09);camera.lookAt(car.position.x,car.position.y+1,car.position.z);renderer.render(scene,camera)}
+loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
