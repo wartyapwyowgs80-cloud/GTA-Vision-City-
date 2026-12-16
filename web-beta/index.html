@@ -19,7 +19,7 @@
 </head>
 <body>
 <div id="game"></div><div id="hud">
-<div id="brand">GTA VISION CITY <span style="color:#50d7b4">BETA 0.5</span></div>
+<div id="brand">GTA VISION CITY <span style="color:#50d7b4">BETA 0.6</span></div>
 <div id="speed">0 km/h</div><button id="mapBtn">🗺 КАРТА</button><div id="stars">РОЗЫСК: ☆☆☆☆☆☆</div><button id="interact">УГОН / ДЕЙСТВИЕ</button><div id="toast"></div><div id="mapPanel"><button id="mapClose">ЗАКРЫТЬ</button><h3>Карта Vision City — 4 острова</h3><canvas id="mapCanvas"></canvas></div><div id="mission">ДВА ОСТРОВА • ЦЕНТРАЛЬНЫЙ МОСТ</div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="buttons"><button class="btn" id="brake">ТОРМОЗ</button><button class="btn" id="gas">ГАЗ</button></div></div>
 <div id="start"><div class="panel"><h1>VISION CITY</h1><p>Новая тестовая карта: два острова, мост над водой, городские кварталы и препятствия с реакцией на столкновения.</p><button id="play">НАЧАТЬ ИГРУ</button><p style="font-size:11px">Для 3D-графики нужен интернет. Поверни телефон горизонтально для удобства.</p></div></div>
@@ -28,11 +28,12 @@
 <script type="module">
 import * as THREE from 'three';
 const host=document.querySelector('#game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d4);scene.fog=new THREE.Fog(0x9bc4d4,170,520);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d4);scene.fog=new THREE.Fog(0x9bc4d4,210,620);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+const isMobile=matchMedia('(max-width: 800px)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
+const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x59604a,2.1));
-const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-100,150,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=220;sun.shadow.camera.bottom=-220;sun.shadow.bias=-.0002;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-100,150,90);sun.castShadow=true;sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=220;sun.shadow.camera.bottom=-220;sun.shadow.bias=-.0002;scene.add(sun);
 const material=(c,r=.88,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1100,900),material(0x087f9d,.24,.25));water.rotation.x=-Math.PI/2;water.position.y=-1.1;scene.add(water);
 const asphalt=material(0x252d35),mark=material(0xf4dfa0),sidewalk=material(0xc9c1a8),sand=material(0xd9c18c),grass=material(0x648e58),glass=new THREE.MeshStandardMaterial({color:0x82c4d6,emissive:0x173b4a,roughness:.22,metalness:.25});
