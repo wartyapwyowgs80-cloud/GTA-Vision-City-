@@ -96,7 +96,7 @@ for(const z of [-72,-24,24,72])road(cx,z,166,12);for(const x of [-60,-12,36,72])
 for(const z of [-72,-24,24,72])for(const x of [-60,-12,36,72])crosswalk(cx+x,z,true);
 curvedRoad([[cx-82,-92],[cx-58,-101],[cx-20,-105],[cx+24,-102],[cx+82,-88]],8);
 const palette=[0xbba68c,0x899ca5,0xd4c4a4,0x778c91,0xc28b68,0x9babb0].map(c=>material(c));
-for(let gx=-70;gx<=70;gx+=24)for(let gz=-86;gz<=86;gz+=24){const nearRoad=[-72,-24,24,72].some(z=>Math.abs(gz-z)<10)||[-60,-12,36,72].some(x=>Math.abs(gx-x)<10);if(nearRoad)continue;const w=10+Math.random()*5,d=10+Math.random()*5,h=(label==='DOWNTOWN'?18:9)+Math.random()*(label==='DOWNTOWN'?34:19);const x=cx+gx,z=gz;const b=block(x,0,z,w,h,d,palette[Math.floor(Math.random()*palette.length)]);const roof=block(x,h,z,w*.76,.6,d*.76,material(0x46545b),false);roof.castShadow=true;for(let yy=3;yy<h-2;yy+=4){for(let xx=-w/2+2;xx<w/2-1;xx+=3.2){for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.6,.06),glass);win.position.set(x+xx,yy,z+side*(d/2+.04));scene.add(win)}}}}
+for(let gx=-70;gx<=70;gx+=24)for(let gz=-86;gz<=86;gz+=24){const nearRoad=[-72,-24,24,72].some(z=>Math.abs(gz-z)<18)||[-60,-12,36,72].some(x=>Math.abs(gx-x)<18);if(nearRoad)continue;const w=10+Math.random()*5,d=10+Math.random()*5,h=(label==='DOWNTOWN'?18:9)+Math.random()*(label==='DOWNTOWN'?34:19);const x=cx+gx,z=gz;const b=block(x,0,z,w,h,d,palette[Math.floor(Math.random()*palette.length)]);const roof=block(x,h,z,w*.76,.6,d*.76,material(0x46545b),false);roof.castShadow=true;for(let yy=3;yy<h-2;yy+=4){for(let xx=-w/2+2;xx<w/2-1;xx+=3.2){for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.6,.06),glass);win.position.set(x+xx,yy,z+side*(d/2+.04));scene.add(win)}}}}
 for(let z=-92;z<=92;z+=23){palm(cx-82,z);palm(cx+82,z)}}
 // Island centers leave 54m water gap; bridge links roadways.
 island(-112,'BEACHSIDE');island(112,'DOWNTOWN');
@@ -113,7 +113,7 @@ for(const cx of [-112,112]){
  for(const x of [-60,-12,36,72])road(cx+x,300,11,166);
  for(const z of [230,276,324,370])for(const x of [-60,-12,36,72])crosswalk(cx+x,z,true);
  curvedRoad([[cx-82,207],[cx-58,199],[cx-20,196],[cx+24,199],[cx+82,212]],8);
- for(let gx=-65;gx<=65;gx+=26)for(let gz=-60;gz<=60;gz+=26){if(Math.abs(gz%46)<9||Math.abs(gx%48)<9)continue;const h=10+Math.random()*22;block(cx+gx,0,300+gz,12,h,12,material(0x9b9b89+Math.floor(Math.random()*0x222222)));}
+ for(let gx=-65;gx<=65;gx+=26)for(let gz=-60;gz<=60;gz+=26){if([ -60,-12,36,72].some(x=>Math.abs(gx-x)<18)||[ -70,-24,24,70].some(z=>Math.abs(gz-z)<18))continue;const h=10+Math.random()*22;block(cx+gx,0,300+gz,12,h,12,material(0x9b9b89+Math.floor(Math.random()*0x222222)));}
  for(let z=225;z<=375;z+=25){palm(cx-82,z);palm(cx+82,z)}
 }
 road(0,300,58,12);block(0,.1,293,58,.65,.65,material(0x69757a),false);block(0,.1,307,58,.65,.65,material(0x69757a),false);
