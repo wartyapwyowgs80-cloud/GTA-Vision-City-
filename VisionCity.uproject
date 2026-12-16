@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "Category": "Games",
+  "Description": "GTA Vision City - an original open-world urban game prototype.",
+  "Modules": [
+    {
+      "Name": "VisionCity",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
