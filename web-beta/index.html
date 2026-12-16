@@ -15,6 +15,24 @@
 #interact{position:absolute;right:18px;bottom:170px;pointer-events:auto;border:1px solid #fff9;border-radius:12px;background:#8b4b1f;color:white;padding:12px 14px;font-weight:900}
 #stars{position:absolute;top:108px;right:12px;background:#07111ad9;border-radius:10px;padding:7px 10px;color:#5aaeff;font-weight:900;text-shadow:0 0 10px #168cff}
 #toast{position:absolute;left:50%;bottom:145px;transform:translateX(-50%);background:#07111ae8;padding:8px 12px;border-radius:10px;font-size:12px;display:none}
+
+#start{z-index:20;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#f5a15f 0%,#e96e68 36%,#522e58 70%,#101b30 100%);pointer-events:auto;touch-action:manipulation}
+.lobby-sky{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#ffb15e,#ec6b75 48%,#27334e)}
+.lobby-sun{position:absolute;width:55vw;height:55vw;max-width:390px;max-height:390px;border-radius:50%;background:radial-gradient(circle,#ffe8a0 0%,#ffc06c 48%,#ff9b6a 72%,transparent 73%);left:7%;top:7%;filter:blur(1px)}
+.lobby-city{position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#101b30 92%);clip-path:polygon(0 42%,5% 42%,5% 30%,11% 30%,11% 47%,17% 47%,17% 19%,23% 19%,23% 38%,29% 38%,29% 8%,37% 8%,37% 43%,43% 43%,43% 0,52% 0,52% 38%,58% 38%,58% 20%,66% 20%,66% 42%,72% 42%,72% 10%,81% 10%,81% 39%,88% 39%,88% 26%,94% 26%,94% 45%,100% 45%,100% 100%,0 100%)}
+.lobby-city:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 4%,#ffe4a0aa 4.2% 4.5%,transparent 4.8% 7%),repeating-linear-gradient(0deg,transparent 0 17px,#ffe4a055 18px 19px)}
+.lobby-heli{position:absolute;left:12%;top:22%;font-size:38px;color:#152239;transform:rotate(-25deg);text-shadow:16px 10px 0 #152239}
+.lobby-logo{position:absolute;left:50%;top:12%;transform:translateX(-50%) rotate(-2deg);width:94%;text-align:center;font-weight:1000;font-stretch:condensed;line-height:.78;letter-spacing:-.07em;font-size:clamp(48px,12vw,92px);color:#fff;text-shadow:4px 5px 0 #111,7px 8px 0 #05070b,-2px -2px 0 #111; -webkit-text-stroke:1px #111}
+.lobby-logo .lobby-small{font-size:.52em;letter-spacing:.03em}.lobby-logo em{font-style:normal;color:#f04b9b}.lobby-edition{font-size:.6em;letter-spacing:.2em;color:#ff69b4;margin-top:8px}
+.lobby-bottom{position:absolute;left:6%;right:6%;bottom:6%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lobby-tag{font-size:11px;letter-spacing:.22em;font-weight:900;color:#ffe8cf;text-shadow:0 2px 5px #000}
+#play{width:min(86vw,340px);min-height:62px;border:2px solid #fff;border-radius:9px;background:linear-gradient(180deg,#ffca35,#f18b08);color:#17120a;font-size:23px;font-weight:1000;letter-spacing:.08em;padding:13px 22px;box-shadow:0 5px 0 #87400b,0 10px 28px #0008;touch-action:manipulation;cursor:pointer;position:relative;z-index:3}
+#play span{font-size:18px;margin-right:8px}#play:active{transform:translateY(3px);box-shadow:0 2px 0 #87400b}
+#lobbyStatus{font-size:10px;font-weight:800;letter-spacing:.08em;color:#fff;text-shadow:0 2px 5px #000;text-align:center}
+#lobbyClose{position:absolute;right:5%;top:4%;width:58px;height:58px;border:1px solid #ffffff55;border-radius:50%;background:#542a4c88;color:#fff;font-size:43px;line-height:1;z-index:4;touch-action:manipulation}
+.lobby-rstar{position:absolute;right:5%;bottom:6%;width:54px;height:54px;border-radius:12px;background:#ffb51c;color:#17120a;font-size:38px;font-weight:1000;display:grid;place-items:center;transform:rotate(-5deg);box-shadow:0 3px 12px #0008}
+.panel{display:none}
+@media(max-height:520px){.lobby-logo{top:7%;font-size:clamp(40px,10vh,66px)}.lobby-bottom{bottom:3%;gap:7px}#play{min-height:48px;padding:8px 18px}.lobby-sun{width:44vh;height:44vh}}
 </style>
 </head>
 <body>
@@ -22,7 +40,13 @@
 <div id="brand">GTA VISION CITY <span style="color:#50d7b4">BETA 0.8</span></div>
 <div id="speed">0 km/h</div><button id="mapBtn">🗺 КАРТА</button><button id="viewBtn" style="position:absolute;right:12px;top:150px;pointer-events:auto;border:1px solid #ffffff80;border-radius:10px;background:#071a2cdd;color:white;padding:9px 11px;font-weight:900">ВИД: СЗАДИ</button><button id="doorBtn" style="position:absolute;right:12px;top:196px;pointer-events:auto;border:1px solid #ffffff80;border-radius:10px;background:#071a2cdd;color:white;padding:9px 11px;font-weight:900">ДВЕРИ</button><div id="stars">РОЗЫСК: ☆☆☆☆☆☆</div><button id="interact">УГОН / ДЕЙСТВИЕ</button><div id="toast"></div><div id="mapPanel"><button id="mapClose">ЗАКРЫТЬ</button><h3>Карта Vision City — 4 острова</h3><canvas id="mapCanvas"></canvas></div><div id="mission">ДВА ОСТРОВА • ЦЕНТРАЛЬНЫЙ МОСТ</div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="buttons"><button class="btn" id="brake">ТОРМОЗ</button><button class="btn" id="gas">ГАЗ</button></div></div>
-<div id="start"><div class="panel"><h1>VISION CITY</h1><p>Новая тестовая карта: два острова, мост над водой, городские кварталы и препятствия с реакцией на столкновения.</p><button id="play">НАЧАТЬ ИГРУ</button><p style="font-size:11px">Для 3D-графики нужен интернет. Поверни телефон горизонтально для удобства.</p></div></div>
+<div id="start">
+  <div class="lobby-sky"><div class="lobby-sun"></div><div class="lobby-city"></div><div class="lobby-heli">✦</div></div>
+  <button id="lobbyClose" aria-label="Закрыть">×</button>
+  <div class="lobby-logo"><div class="lobby-small">GRAND</div><div>THEFT</div><div>AUTO <em>VISION</em></div><div class="lobby-edition">CITY</div></div>
+  <div class="lobby-bottom"><div class="lobby-tag">VICE CITY • MOBILE BETA</div><button id="play"><span>▶</span> ИГРАТЬ</button><div id="lobbyStatus">ОТКРЫТЫЙ МИР · ДВА ОСТРОВА · ГОРОД</div></div>
+  <div class="lobby-rstar">V</div>
+</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -136,11 +160,12 @@ function beachHangout(x,z,phase){const umbrella=new THREE.Group();const pole=new
 for(const cx of [-112,112]){beachHangout(cx-25,-106,0);beachHangout(cx+12,-106,1);beachHangout(cx-18,106,2);beachHangout(cx+24,106,3);beachHangout(cx-24,206,4);beachHangout(cx+18,206,5);beachHangout(cx-20,394,6);beachHangout(cx+22,394,7)}
 
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let steer=0,throttle=false,braking=false,active=false,speed=0,heading=0,wanted=0;const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
+let steer=0,throttle=false,braking=false,active=false,speed=0,heading=0,wanted=0;
+window.startVisionCity=()=>{active=true;document.querySelector('#start').style.display='none'};if(window.__visionStartRequested)window.startVisionCity();const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
 function moveStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx*=max/len;dy*=max/len}knob.style.transform='translate('+dx+'px,'+dy+'px)';steer=dx/max}
 stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e)});function reset(){pointer=null;steer=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',reset);stick.addEventListener('pointercancel',reset);
 function hold(id,set){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);el.classList.add('down')});for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{set(false);el.classList.remove('down')})}hold('gas',v=>throttle=v);hold('brake',v=>braking=v);
-document.querySelector('#play').onclick=()=>{active=true;document.querySelector('#start').style.display='none'};
+document.querySelector('#play').onclick=()=>window.startVisionCity();document.querySelector('#lobbyClose').onclick=()=>{document.querySelector('#lobbyStatus').textContent='НАЖМИ ИГРАТЬ, ЧТОБЫ ВОЙТИ В ГОРОД';};
 function notify(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display='none',2300)}
 function addWanted(){wanted=Math.min(6,wanted+1);const star=document.querySelector('#stars');star.textContent='ПОГОНЯ: '+'★'.repeat(wanted)+'☆'.repeat(6-wanted);star.style.color='#55aaff';star.style.textShadow='0 0 12px #168cff';chasePolice.visible=true;notify('ПОЛИЦИЯ НАЧАЛА ПОГОНЮ!')}
 document.querySelector('#interact').addEventListener('click',()=>{let best=null,dist=1e9;for(const v of [...parked,...aircraft]){const p=v.group.position;const d=Math.hypot(p.x-car.position.x,p.z-car.position.z);if(d<dist){dist=d;best=v}}if(best&&dist<24){if(best.type==='автомобиль'||best.type==='полицейская машина'){car.position.copy(best.group.position);best.group.visible=false;notify('Ты угнал: '+best.type);addWanted()}else{notify('Ты захватил: '+best.type+' — управление полётом пока в разработке');best.group.visible=false;addWanted()}}else{notify('Подойди ближе к припаркованному транспорту или аэропорту')}});
