@@ -15,15 +15,20 @@ AVisionCityVehicle::AVisionCityVehicle()
 
     VehicleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleBody"));
     SetRootComponent(VehicleBody);
-    VehicleBody->SetCollisionProfileName(TEXT("Pawn"));
+    VehicleBody->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    VehicleBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    VehicleBody->SetGenerateOverlapEvents(false);
+    VehicleBody->SetNotifyRigidBodyCollision(true);
+    VehicleBody->OnComponentHit.AddDynamic(this, &AVisionCityVehicle::HandleVehicleHit);
     VehicleBody->SetSimulatePhysics(false);
     VehicleBody->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
     VehicleBody->SetRelativeScale3D(FVector(2.2f, 1.0f, 0.55f));
 
     Movement = CreateDefaultSubobject<UFloatingPawnMovement>(TEXT("VehicleMovement"));
-    Movement->MaxSpeed = 1800.0f;
-    Movement->Acceleration = 1800.0f;
-    Movement->Deceleration = 900.0f;
+    Movement->MaxSpeed = 2200.0f;
+    Movement->Acceleration = 2400.0f;
+    Movement->Deceleration = 1250.0f;
+    Movement->TurningBoost = 3.0f;
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
@@ -76,10 +81,10 @@ void AVisionCityVehicle::Interact()
     }
 
     const FVector ExitLocation = GetActorLocation()
-        - GetActorRightVector() * 180.0f
-        + FVector(0.0f, 0.0f, 80.0f);
+        - GetActorRightVector() * 240.0f
+        + FVector(0.0f, 0.0f, 100.0f);
 
-    Character->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
+    Character->SetActorLocation(ExitLocation, true, nullptr, ETeleportType::TeleportPhysics);
     Character->SetActorHiddenInGame(false);
     Character->SetActorEnableCollision(true);
     Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
@@ -100,7 +105,25 @@ void AVisionCityVehicle::Steer(float Value)
 {
     if (FMath::Abs(Value) > KINDA_SMALL_NUMBER && GetWorld())
     {
-        const float SpeedFactor = FMath::Clamp(Movement->Velocity.Size() / 500.0f, 0.25f, 1.0f);
+        const float SpeedFactor = FMath::Clamp(Movement->Velocity.Size() / 700.0f, 0.18f, 1.0f);
         AddActorLocalRotation(FRotator(0.0f, Value * SteeringSpeed * SpeedFactor * GetWorld()->GetDeltaSeconds(), 0.0f));
+    }
+}
+
+void AVisionCityVehicle::HandleVehicleHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
+    UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+    if (!Movement || !OtherActor || OtherActor == this || Hit.bStartPenetrating)
+    {
+        return;
+    }
+
+    const FVector IncomingVelocity = Movement->Velocity;
+    const float ImpactSpeed = FVector::DotProduct(IncomingVelocity, -Hit.ImpactNormal);
+
+    if (ImpactSpeed > 80.0f)
+    {
+        const FVector SlideVelocity = FVector::VectorPlaneProject(IncomingVelocity, Hit.ImpactNormal);
+        Movement->Velocity = SlideVelocity * ImpactSpeedRetention;
     }
 }
