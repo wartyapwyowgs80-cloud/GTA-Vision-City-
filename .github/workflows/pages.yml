@@ -2,7 +2,8 @@ name: Publish Vision City Mobile Beta
 
 on:
   push:
-    branches: [mobile-browser-beta]
+    branches:
+      - mobile-browser-beta
   workflow_dispatch:
 
 permissions:
@@ -16,21 +17,17 @@ concurrency:
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout beta
         uses: actions/checkout@v4
-      - name: Configure Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload beta site
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web-beta
-      - name: Deploy to Pages
-        id: deployment
+          path: ./web-beta
+      - name: Publish website
         uses: actions/deploy-pages@v4
