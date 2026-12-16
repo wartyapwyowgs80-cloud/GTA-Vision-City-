@@ -7,12 +7,20 @@
 <title>GTA Vision City Mobile — Beta</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10202a;color:#fff;font-family:system-ui,Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}#brand,#speed,#mission{position:absolute;background:#07111ad9;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;text-shadow:0 1px 3px #000}#brand{top:12px;left:12px;font-weight:900;letter-spacing:.08em}#speed{top:12px;right:12px;font-weight:800}#mission{top:58px;left:12px;font-size:12px;color:#d7e8ef}#controls{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-end;padding:16px;pointer-events:none}#stick{width:128px;height:128px;border:2px solid #ffffff80;border-radius:50%;background:#ffffff20;position:relative;pointer-events:auto;touch-action:none}#knob{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#e8f4ffdd;border:2px solid white}.buttons{display:flex;gap:10px;pointer-events:auto}.btn{width:70px;height:70px;border-radius:50%;border:2px solid #ffffffbb;background:#132b40e8;color:white;font-weight:900;font-size:12px;touch-action:none}.btn.down{background:#159d7e}#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#07111acc,#07111a77);pointer-events:auto}.panel{max-width:350px;margin:20px;padding:24px;border:1px solid #ffffff40;border-radius:20px;background:#101d2af2;text-align:center;box-shadow:0 15px 50px #0008}.panel h1{margin:0 0 8px;font-size:27px}.panel p{color:#c8d8e3;font-size:14px;line-height:1.5}#play{border:0;border-radius:12px;background:#20b18d;color:#041a17;font-size:17px;font-weight:900;padding:14px 28px}@media(min-width:800px){#controls{padding:24px 36px}#stick{width:145px;height:145px}#knob{left:44px;top:44px}}
+
+#mapBtn{position:absolute;right:12px;top:58px;pointer-events:auto;border:1px solid #ffffff80;border-radius:10px;background:#071a2cdd;color:white;padding:9px 12px;font-weight:800}
+#mapPanel{display:none;position:absolute;inset:8% 5%;z-index:5;pointer-events:auto;background:#081722f2;border:2px solid #ffffff66;border-radius:18px;padding:12px;box-shadow:0 12px 45px #000b}
+#mapPanel h3{margin:0 0 8px;font-size:16px}#mapCanvas{width:100%;height:calc(100% - 55px);background:#087f9d;border-radius:12px;touch-action:pan-y}
+#mapClose{float:right;border:0;border-radius:8px;padding:7px 12px;background:#20b18d;font-weight:900}
+#interact{position:absolute;right:18px;bottom:170px;pointer-events:auto;border:1px solid #fff9;border-radius:12px;background:#8b4b1f;color:white;padding:12px 14px;font-weight:900}
+#stars{position:absolute;top:108px;right:12px;background:#07111ad9;border-radius:10px;padding:7px 10px;color:#ffd34e;font-weight:900}
+#toast{position:absolute;left:50%;bottom:145px;transform:translateX(-50%);background:#07111ae8;padding:8px 12px;border-radius:10px;font-size:12px;display:none}
 </style>
 </head>
 <body>
 <div id="game"></div><div id="hud">
 <div id="brand">GTA VISION CITY <span style="color:#50d7b4">BETA 0.2</span></div>
-<div id="speed">0 km/h</div><div id="mission">ДВА ОСТРОВА • ЦЕНТРАЛЬНЫЙ МОСТ</div>
+<div id="speed">0 km/h</div><button id="mapBtn">КАРТА</button><div id="stars">РОЗЫСК: ☆☆☆☆☆☆</div><button id="interact">УГОН / ДЕЙСТВИЕ</button><div id="toast"></div><div id="mapPanel"><button id="mapClose">ЗАКРЫТЬ</button><h3>Карта Vision City — 4 острова</h3><canvas id="mapCanvas"></canvas></div><div id="mission">ДВА ОСТРОВА • ЦЕНТРАЛЬНЫЙ МОСТ</div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="buttons"><button class="btn" id="brake">ТОРМОЗ</button><button class="btn" id="gas">ГАЗ</button></div></div>
 <div id="start"><div class="panel"><h1>VISION CITY</h1><p>Новая тестовая карта: два острова, мост над водой, городские кварталы и препятствия с реакцией на столкновения.</p><button id="play">НАЧАТЬ ИГРУ</button><p style="font-size:11px">Для 3D-графики нужен интернет. Поверни телефон горизонтально для удобства.</p></div></div>
 </div>
@@ -39,6 +47,36 @@ for(let gx=-70;gx<=70;gx+=24)for(let gz=-86;gz<=86;gz+=24){const nearRoad=[-72,-
 for(let z=-92;z<=92;z+=23){palm(cx-82,z);palm(cx+82,z)}}
 // Island centers leave 54m water gap; bridge links roadways.
 island(-112,'BEACHSIDE');island(112,'DOWNTOWN');
+// Two additional islands to the south, linked by a second bridge.
+for(const cx of [-112,112]){
+ const land2=new THREE.Mesh(new THREE.BoxGeometry(174,.7,180),grass);land2.position.set(cx,-.48,300);land2.receiveShadow=true;scene.add(land2);
+ const beach2=new THREE.Mesh(new THREE.BoxGeometry(180,.28,186),sand);beach2.position.set(cx,-.72,300);scene.add(beach2);
+ for(const z of [230,276,324,370])road(cx,z,166,11);
+ for(const x of [-60,-12,36,72])road(cx+x,300,11,166);
+ for(let gx=-65;gx<=65;gx+=26)for(let gz=-60;gz<=60;gz+=26){if(Math.abs(gz%46)<9||Math.abs(gx%48)<9)continue;const h=10+Math.random()*22;block(cx+gx,0,300+gz,12,h,12,material(0x9b9b89+Math.floor(Math.random()*0x222222)));}
+ for(let z=225;z<=375;z+=25){palm(cx-82,z);palm(cx+82,z)}
+}
+road(0,300,58,12);block(0,.1,293,58,.65,.65,material(0x69757a),false);block(0,.1,307,58,.65,.65,material(0x69757a),false);
+// Police station, prison, shops and airport terminals on the four-island city.
+function signText(text,x,y,z,color=0xffffff){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#102536';ctx.fillRect(0,0,512,128);ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText(text,256,82);const tex=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(13,3.2),new THREE.MeshBasicMaterial({map:tex}));mesh.position.set(x,y,z);scene.add(mesh)}
+// Storefronts around the central downtown blocks
+for(const [x,z,label,col] of [[132,45,'24/7 MARKET',0xffd66b],[88,-48,'AUTO SHOP',0x9be2ff],[-135,45,'CAFE',0xffc4a0]]){
+ block(x,0,z,18,8,12,material(0xb5a18a));const shop=block(x,3,z+6.2,12,2.4,.25,material(col),false);shop.position.y=4.2;signText(label,x,6,z+6.5,col);
+}
+// Police station and fenced prison compound
+block(145,0,-88,30,13,22,material(0x9aaab0));signText('POLICE',145,10,-76,0x9ddcff);
+for(let x=45;x<=85;x+=10){block(x,0,330,3,15,3,material(0x9b9b9b));block(x,0,355,3,15,3,material(0x9b9b9b))}
+block(65,0,342,32,12,22,material(0xaaa99e));signText('PRISON',65,10,330,0xffd17c);
+// Airport runway and terminal on the south-east island
+const runway=new THREE.Mesh(new THREE.BoxGeometry(125,.16,25),asphalt);runway.position.set(112,.05,300);scene.add(runway);
+for(let x=55;x<170;x+=14){const stripe=new THREE.Mesh(new THREE.BoxGeometry(7,.04,.5),mark);stripe.position.set(x,.16,300);scene.add(stripe)}
+block(165,0,350,28,9,20,material(0xb6c4c6));signText('AIRPORT',165,8,339,0x9be2ff);
+// Aircraft and helicopter display models
+const aircraft=[];
+function plane(x,z,scale=1,color=0xd9e1e6){const g=new THREE.Group();const fus=new THREE.Mesh(new THREE.CylinderGeometry(.8*scale,.8*scale,13*scale,12),material(color,.48,.3));fus.rotation.x=Math.PI/2;g.add(fus);const wing=new THREE.Mesh(new THREE.BoxGeometry(19*scale,.22*scale,3.2*scale),material(0xbfcbd0,.5,.25));g.add(wing);const tail=new THREE.Mesh(new THREE.BoxGeometry(6*scale,.18*scale,2*scale),material(0xbfcbd0));tail.position.z=-5.4*scale;g.add(tail);g.position.set(x,2*scale,z);scene.add(g);aircraft.push({group:g,type:'самолёт'});return g}
+plane(95,286,1.35,0xf0f0eb);plane(135,286,1.2,0x294e72);plane(153,320,.72,0xd7d0b8);
+const heli=new THREE.Group();const cabinHeli=new THREE.Mesh(new THREE.SphereGeometry(2.1,14,10),material(0x3f785c,.42,.3));cabinHeli.scale.set(1.3,.8,1.7);heli.add(cabinHeli);const tailHeli=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,7,8),material(0x344c47));tailHeli.rotation.x=Math.PI/2;tailHeli.position.z=-5;heli.add(tailHeli);const rotor=new THREE.Mesh(new THREE.BoxGeometry(14,.12,.45),dark);heli.add(rotor);heli.position.set(165,3,315);scene.add(heli);aircraft.push({group:heli,type:'вертолёт'});
+
 road(0,0,58,12);block(0,.1,-7,58,.65,.65,material(0x69757a),false);block(0,.1,7,58,.65,.65,material(0x69757a),false);
 for(let x=-25;x<=25;x+=5){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,2.8,.35),material(0x39464d));lamp.position.set(x,1.5,9.3);scene.add(lamp);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.32,8,8),new THREE.MeshBasicMaterial({color:0xffe6a3}));bulb.position.set(x,2.95,9.3);scene.add(bulb)}
 // Beach promenade and a few decorative piers
@@ -50,14 +88,27 @@ const dark=material(0x171d22,.45);for(const z of [-2.18,2.18]){const bumper=new 
 for(const x of [-.76,.76]){const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.2,.08),new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffc76a,emissiveIntensity:1.5}));head.position.set(x,1,2.2);car.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.48,.2,.08),new THREE.MeshStandardMaterial({color:0xff3028,emissive:0x9c0800}));tail.position.set(x,1,-2.2);car.add(tail)}
 const wheelGeo=new THREE.CylinderGeometry(.44,.44,.3,18),wheels=[];for(const x of [-1.18,1.18])for(const z of [-1.42,1.42]){const wheel=new THREE.Mesh(wheelGeo,dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.castShadow=true;car.add(wheel);wheels.push(wheel)}
 car.position.set(-112,0,0);
+// Parked vehicles and moving civilian traffic
+const parked=[];
+function makeCar(x,z,color=0x2879a8,police=false){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.25,.72,4.1),new THREE.MeshPhysicalMaterial({color,roughness:.4,clearcoat:1}));b.position.y=.82;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.72,1.9),material(0x263e50,.2,.3));cab.position.set(0,1.48,-.2);g.add(cab);for(const xx of [-1.12,1.12])for(const zz of [-1.25,1.25]){const wh=new THREE.Mesh(wheelGeo,dark);wh.rotation.z=Math.PI/2;wh.position.set(xx,.43,zz);g.add(wh)}if(police){const bar=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.3),material(0xe7e7e7));bar.position.y=1.95;g.add(bar);const red=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.28),new THREE.MeshBasicMaterial({color:0xff2222}));red.position.set(-.3,2,0);g.add(red);const blue=red.clone();blue.material=new THREE.MeshBasicMaterial({color:0x2277ff});blue.position.x=.3;g.add(blue)}g.position.set(x,0,z);scene.add(g);parked.push({group:g,type:police?'полицейская машина':'автомобиль'});return g}
+makeCar(-155,18,0xc94736);makeCar(-80,-45,0x2879a8);makeCar(100,72,0xe2c24e);makeCar(155,-35,0xf0f0f0,true);makeCar(80,240,0x2d8a65);makeCar(140,365,0xb64c3c);
+const traffic=[];for(let i=0;i<5;i++){const g=makeCar(-155+i*16,-72, [0x2879a8,0xb84d39,0xd6d0bb,0x477b56][i%4]);parked.pop();traffic.push({group:g,z:-72,speed:5+i*1.3,baseX:-155+i*16})}
+
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let steer=0,throttle=false,braking=false,active=false,speed=0,heading=0;const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
+let steer=0,throttle=false,braking=false,active=false,speed=0,heading=0,wanted=0;const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
 function moveStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx*=max/len;dy*=max/len}knob.style.transform='translate('+dx+'px,'+dy+'px)';steer=dx/max}
 stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e)});function reset(){pointer=null;steer=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',reset);stick.addEventListener('pointercancel',reset);
 function hold(id,set){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);el.classList.add('down')});for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{set(false);el.classList.remove('down')})}hold('gas',v=>throttle=v);hold('brake',v=>braking=v);
 document.querySelector('#play').onclick=()=>{active=true;document.querySelector('#start').style.display='none'};
+function notify(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display='none',2300)}
+function addWanted(){wanted=Math.min(6,wanted+1);document.querySelector('#stars').textContent='РОЗЫСК: '+'★'.repeat(wanted)+'☆'.repeat(6-wanted)}
+document.querySelector('#interact').addEventListener('click',()=>{let best=null,dist=1e9;for(const v of [...parked,...aircraft]){const p=v.group.position;const d=Math.hypot(p.x-car.position.x,p.z-car.position.z);if(d<dist){dist=d;best=v}}if(best&&dist<24){if(best.type==='автомобиль'||best.type==='полицейская машина'){car.position.copy(best.group.position);best.group.visible=false;notify('Ты угнал: '+best.type);addWanted()}else{notify('Ты захватил: '+best.type+' — управление полётом пока в разработке');best.group.visible=false;addWanted()}}else{notify('Подойди ближе к припаркованному транспорту или аэропорту')}});
+document.querySelector('#mapBtn').onclick=()=>{document.querySelector('#mapPanel').style.display='block';drawMap()};
+document.querySelector('#mapClose').onclick=()=>document.querySelector('#mapPanel').style.display='none';
+function drawMap(){const cv=document.querySelector('#mapCanvas'),r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);const w=r.width,h=r.height;ctx.fillStyle='#087f9d';ctx.fillRect(0,0,w,h);const sx=w/440,sz=h/790;function islandMap(cx,cz){ctx.fillStyle='#d9c18c';ctx.fillRect((cx-92+220)*sx,(cz-105+395)*sz,184*sx,210*sz);ctx.fillStyle='#648e58';ctx.fillRect((cx-87+220)*sx,(cz-100+395)*sz,174*sx,200*sz);ctx.strokeStyle='#303942';ctx.lineWidth=7;for(const z of [-72,-24,24,72]){ctx.beginPath();ctx.moveTo((cx-85+220)*sx,(cz+z+395)*sz);ctx.lineTo((cx+85+220)*sx,(cz+z+395)*sz);ctx.stroke()}for(const x of [-60,-12,36,72]){ctx.beginPath();ctx.moveTo((cx+x+220)*sx,(cz-96+395)*sz);ctx.lineTo((cx+x+220)*sx,(cz+96+395)*sz);ctx.stroke()}}islandMap(-112,0);islandMap(112,0);islandMap(-112,300);islandMap(112,300);ctx.strokeStyle='#b8a98b';ctx.lineWidth=12;for(const z of [0,300]){ctx.beginPath();ctx.moveTo(( -29+220)*sx,(z+395)*sz);ctx.lineTo((29+220)*sx,(z+395)*sz);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.fillText('BEACHSIDE',w*.08,h*.49);ctx.fillText('DOWNTOWN',w*.62,h*.49);ctx.fillText('PRISON',w*.1,h*.91);ctx.fillText('AIRPORT',w*.65,h*.91);ctx.fillStyle='#ff3e35';ctx.beginPath();ctx.arc((car.position.x+220)*sx,(car.position.z+395)*sz,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('ТЫ', (car.position.x+220)*sx+8,(car.position.z+395)*sz-6)}
+
 function hits(x,z){for(const o of obstacles){if(Math.abs(x-o.x)<o.rx+1.05&&Math.abs(z-o.z)<o.rz+1.9)return true}return false}
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(active){const s=keys.a||keys.arrowleft?-1:keys.d||keys.arrowright?1:steer;const go=throttle||keys.w||keys.arrowup,stop=braking||keys.s||keys.arrowdown;if(go)speed=Math.min(speed+dt*10,27);else if(stop)speed=Math.max(speed-dt*23,-6);else speed*=Math.pow(.975,dt*60);const oldX=car.position.x,oldZ=car.position.z;heading-=s*dt*(.55+Math.abs(speed)*.035)*Math.sign(speed||1);const nx=oldX+Math.sin(heading)*speed*dt,nz=oldZ+Math.cos(heading)*speed*dt;if(Math.abs(nx)<260&&Math.abs(nz)<190&&!hits(nx,nz)){car.position.x=nx;car.position.z=nz}else{speed*=-.22;car.position.x=oldX-Math.sin(heading)*.8;car.position.z=oldZ-Math.cos(heading)*.8}car.rotation.y=heading;for(const w of wheels)w.rotation.x+=speed*dt*1.8;document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*4)+' km/h'}
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);for(const t of traffic){t.group.position.x+=t.speed*dt;if(t.group.position.x>185)t.group.position.x=-185;t.group.rotation.y=Math.PI/2}if(active){const s=keys.a||keys.arrowleft?-1:keys.d||keys.arrowright?1:steer;const go=throttle||keys.w||keys.arrowup,stop=braking||keys.s||keys.arrowdown;if(go)speed=Math.min(speed+dt*10,27);else if(stop)speed=Math.max(speed-dt*23,-6);else speed*=Math.pow(.975,dt*60);const oldX=car.position.x,oldZ=car.position.z;heading-=s*dt*(.55+Math.abs(speed)*.035)*Math.sign(speed||1);const nx=oldX+Math.sin(heading)*speed*dt,nz=oldZ+Math.cos(heading)*speed*dt;if(Math.abs(nx)<215&&Math.abs(nz)<405&&!hits(nx,nz)){car.position.x=nx;car.position.z=nz}else{speed*=-.22;car.position.x=oldX-Math.sin(heading)*.8;car.position.z=oldZ-Math.cos(heading)*.8}car.rotation.y=heading;for(const w of wheels)w.rotation.x+=speed*dt*1.8;document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*4)+' km/h'}
 const back=new THREE.Vector3(-Math.sin(heading)*11,7.2,-Math.cos(heading)*11);camera.position.lerp(car.position.clone().add(back),.085);camera.lookAt(car.position.x,car.position.y+1,car.position.z);renderer.render(scene,camera)}
-loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+loop();addEventListener('resize',()=>{if(document.querySelector('#mapPanel').style.display==='block')drawMap();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
