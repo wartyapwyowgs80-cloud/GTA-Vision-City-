@@ -21,6 +21,7 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void Interact();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
     TObjectPtr<USpringArmComponent> CameraBoom;
