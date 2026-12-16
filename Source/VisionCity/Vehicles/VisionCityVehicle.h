@@ -4,16 +4,12 @@
 #include "GameFramework/Pawn.h"
 #include "VisionCityVehicle.generated.h"
 
+class ACharacter;
 class UCameraComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UStaticMeshComponent;
 
-/**
- * Lightweight arcade vehicle prototype.
- * Uses the existing MoveForward / MoveRight axis mappings so the default
- * Unreal virtual joystick can drive it on Android.
- */
 UCLASS()
 class VISIONCITY_API AVisionCityVehicle : public APawn
 {
@@ -22,12 +18,15 @@ class VISIONCITY_API AVisionCityVehicle : public APawn
 public:
     AVisionCityVehicle();
 
+    void EnterVehicle(ACharacter* Character);
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
     void Throttle(float Value);
     void Steer(float Value);
+    void Interact();
 
     UPROPERTY(VisibleAnywhere, Category = "Vehicle")
     TObjectPtr<UStaticMeshComponent> VehicleBody;
@@ -43,4 +42,6 @@ private:
 
     UPROPERTY(EditAnywhere, Category = "Vehicle|Handling", meta = (ClampMin = "0.0"))
     float SteeringSpeed = 100.0f;
+
+    TWeakObjectPtr<ACharacter> Driver;
 };
