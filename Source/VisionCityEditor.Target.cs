@@ -7,7 +7,6 @@ public class VisionCityEditorTarget : TargetRules
     {
         Type = TargetType.Editor;
         DefaultBuildSettings = BuildSettingsVersion.V5;
-        IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_3;
         ExtraModuleNames.Add("VisionCity");
     }
 }
