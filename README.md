@@ -15,7 +15,9 @@ An independent open-world game project inspired by the atmosphere of 1980s coast
 
 ## Current status
 
-**Stage:** Unreal Engine 5 C++ foundation committed
+**Stage:** Unreal Engine 5 C++ foundation committed; Android touch-input setup started
+
+**Android status:** No APK is available yet. See [Android build notes](Docs/ANDROID_BUILD.md) for the next steps.
 
 **Game engine:** Unreal Engine 5
 
